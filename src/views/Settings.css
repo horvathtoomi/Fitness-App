@@ -1,0 +1,19 @@
+.settings-card { display: grid; gap: 30px; max-width: 760px; }
+.settings-section { display: grid; gap: 4px; }
+.settings-section h3 { margin-bottom: 8px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+.settings-row strong, .settings-row small { display: block; }
+.settings-row small { margin-top: 5px; color: var(--muted); line-height: 1.4; }
+.segmented-control, .stepper { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.segmented-control { padding: 4px; border-radius: 9px; background: #f0f3f1; }
+.segmented-control button, .stepper button { min-width: 38px; min-height: 36px; border: 0; border-radius: 7px; color: var(--ink); background: transparent; font-weight: 700; }
+.segmented-control button.selected { color: var(--green); background: #fff; box-shadow: 0 1px 3px #17231f1a; }
+.stepper output { min-width: 62px; color: var(--ink); text-align: center; font-size: 13px; font-weight: 700; }
+.stepper button { border: 1px solid var(--line); background: #fff; font-size: 18px; }
+.settings-toggle { cursor: pointer; }
+.settings-toggle input { width: 20px; height: 20px; accent-color: var(--green); }
+.form-note { margin: 0; font-size: 12px; }
+@media (max-width: 520px) {
+  .settings-row { align-items: flex-start; }
+  .settings-row:not(.settings-toggle) { flex-direction: column; }
+}

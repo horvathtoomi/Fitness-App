@@ -17,7 +17,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => 
           <h1>Építsd fel az erődet.</h1>
           <p>Kövesd a haladásod, és maradj következetes minden héten.</p>
         </div>
-        <button className="primary-button" onClick={() => onNavigate('workouts')}>
+        <button className="primary-button" onClick={() => onNavigate('activeWorkout')}>
           + Új edzés
         </button>
       </div>

@@ -1,59 +1,132 @@
-import { useMemo, useState } from 'react'
-import { mockAppData } from '../data/mockData'
-import type { WorkoutTemplate } from '../model'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Settings from './Settings'
 import Dashboard from './Dashboard'
 import Catalog from './Catalog'
 import Workouts from './Workouts'
 import Goals from './Goals'
-import Card from './Card'
-import SectionTitle from './SectionTitle'
+import Templates from './Templates'
+import Statistics from './Statistics'
+import ActiveWorkout from './ActiveWorkout'
+import WorkoutSummary from './WorkoutSummary'
 import './App.css'
 
-export type View = 'dashboard' | 'catalog' | 'workouts' | 'templates' | 'goals' | 'settings'
+export type View =
+  | 'dashboard'
+  | 'catalog'
+  | 'workouts'
+  | 'activeWorkout'
+  | 'workoutSummary'
+  | 'templates'
+  | 'statistics'
+  | 'goals'
+  | 'settings'
 
-const viewLabels: Record<View, string> = {
-  dashboard: 'Áttekintés',
-  catalog: 'Gyakorlatok',
-  workouts: 'Edzések',
-  templates: 'Sablonok',
-  goals: 'Célok',
-  settings: 'Beállítások',
-}
-
-function Templates() {
-  return (
-    <>
-      <SectionTitle eyebrow="Újrakezdés könnyedén" title="Edzéssablonok" action={<button className="primary-button">+ Új sablon</button>} />
-      <div className="template-grid">{mockAppData.templates.map((template) => <TemplateCard template={template} key={template.id} />)}</div>
-    </>
-  )
-}
-
-function TemplateCard({ template }: { template: WorkoutTemplate }) {
-  return <Card className="template-card"><div className="template-top"><div className="exercise-icon">▣</div><button className="more-button" aria-label={`${template.name} menüje`}>•••</button></div><h3>{template.name}</h3><p>{template.exercises.length} gyakorlat · {template.exercises.reduce((total, exercise) => total + exercise.plannedSets.length, 0)} tervezett szett</p><div className="template-exercises">{template.exercises.map((exercise) => <span key={exercise.exerciseId}>{exercise.exerciseNameSnapshot}</span>)}</div><button className="secondary-button full-width">Edzés indítása</button></Card>
-}
-
+const navigation: { view: View; label: string; icon: string }[] = [
+  { view: 'dashboard', label: 'Áttekintés', icon: '⌂' },
+  { view: 'catalog', label: 'Gyakorlatok', icon: '▦' },
+  { view: 'workouts', label: 'Edzésnapló', icon: '↗' },
+  { view: 'templates', label: 'Sablonok', icon: '▣' },
+  { view: 'statistics', label: 'Statisztika', icon: '▥' },
+  { view: 'goals', label: 'Célok', icon: '◆' },
+  { view: 'settings', label: 'Beállítások', icon: '⚙' },
+]
 
 export default function App() {
-
   const [activeView, setActiveView] = useState<View>('dashboard')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const firstNavItemRef = useRef<HTMLButtonElement>(null)
 
-  const content = useMemo(() => {
-    switch (activeView) {
-      case 'catalog': return <Catalog />
-      case 'workouts': return <Workouts />
-      case 'templates': return <Templates />
-      case 'goals': return <Goals />
-      case 'settings': return <Settings />
-      default: return <Dashboard onNavigate={setActiveView} />
+  useEffect(() => {
+    if (!sidebarOpen) return
+    firstNavItemRef.current?.focus()
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false)
+        menuButtonRef.current?.focus()
+      }
     }
-  }, [activeView])
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [sidebarOpen])
+
+  const navigate = (view: View) => {
+    setActiveView(view)
+    if (sidebarOpen) menuButtonRef.current?.focus()
+    setSidebarOpen(false)
+  }
+
+  const activeLabel =
+    navigation.find((item) => item.view === activeView)?.label
+    ?? (activeView === 'activeWorkout' ? 'Aktív edzés' : 'Edzésösszegzés')
+
+  let content: ReactNode
+  switch (activeView) {
+    case 'catalog':
+      content = <Catalog />
+      break
+    case 'workouts':
+      content = <Workouts onNavigate={navigate} />
+      break
+    case 'activeWorkout':
+      content = <ActiveWorkout onNavigate={navigate} />
+      break
+    case 'workoutSummary':
+      content = <WorkoutSummary onNavigate={navigate} />
+      break
+    case 'templates':
+      content = <Templates onNavigate={navigate} />
+      break
+    case 'statistics':
+      content = <Statistics />
+      break
+    case 'goals':
+      content = <Goals />
+      break
+    case 'settings':
+      content = <Settings />
+      break
+    default:
+      content = <Dashboard onNavigate={navigate} />
+  }
 
   return (
     <div className="app-shell">
-      <aside className="sidebar"><div className="brand"><span className="brand-mark">F</span><span>FITNESS<span className="brand-accent">/</span>LOG</span></div><nav aria-label="Fő navigáció">{Object.entries(viewLabels).map(([view, label]) => <button className={activeView === view ? 'nav-item active' : 'nav-item'} key={view} onClick={() => setActiveView(view as View)}><span className="nav-icon">{view === 'dashboard' ? '⌂' : view === 'catalog' ? '▦' : view === 'workouts' ? '↗' : view === 'templates' ? '▣' : view === 'goals' ? '◆' : '⚙'}</span>{label}</button>)}</nav><div className="sidebar-footer"><span className="avatar">T</span><div><strong>Tom</strong><small>Demo profil</small></div></div></aside>
-      <main className="main-content"><header className="topbar"><button className="mobile-menu" aria-label="Menü megnyitása">☰</button><span className="current-page">{viewLabels[activeView]}</span><div className="topbar-actions"><button className="icon-button" aria-label="Értesítések">♢</button><span className="avatar">T</span></div></header><div className="page-content">{content}</div></main>
+      {sidebarOpen && <button className="nav-backdrop" aria-label="Menü bezárása" onClick={() => { setSidebarOpen(false); menuButtonRef.current?.focus() }} />}
+      <aside className={sidebarOpen ? 'sidebar open' : 'sidebar'}>
+        <div className="brand"><span className="brand-mark">F</span><span>FITNESS<span className="brand-accent">/</span>LOG</span></div>
+        <nav aria-label="Fő navigáció" id="primary-navigation">
+          {navigation.map(({ view, label, icon }) => (
+            <button
+              aria-current={activeView === view ? 'page' : undefined}
+              className={activeView === view ? 'nav-item active' : 'nav-item'}
+              key={view}
+              onClick={() => navigate(view)}
+              ref={view === 'dashboard' ? firstNavItemRef : undefined}
+            >
+              <span className="nav-icon" aria-hidden="true">{icon}</span>{label}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-footer"><span className="avatar">T</span><div><strong>Tom</strong><small>Demo profil</small></div></div>
+      </aside>
+      <main className="main-content">
+        <header className="topbar">
+          <button
+            aria-controls="primary-navigation"
+            aria-expanded={sidebarOpen}
+            aria-label={sidebarOpen ? 'Menü bezárása' : 'Menü megnyitása'}
+            className="mobile-menu"
+            onClick={() => setSidebarOpen((open) => !open)}
+            ref={menuButtonRef}
+          >
+            {sidebarOpen ? '×' : '☰'}
+          </button>
+          <span className="current-page">{activeLabel}</span>
+          <div className="topbar-actions"><span className="avatar" aria-label="Tom profilja">T</span></div>
+        </header>
+        <div className="page-content">{content}</div>
+      </main>
     </div>
   )
 }

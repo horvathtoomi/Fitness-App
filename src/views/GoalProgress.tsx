@@ -6,7 +6,16 @@ export default function GoalProgress({ goal }: { goal: Goal }) {
   return (
     <div className="goal-item">
       <div className="goal-heading"><strong>{goal.name}</strong><span>{current.toLocaleString('hu-HU')} / {goal.targetValue.toLocaleString('hu-HU')}</span></div>
-      <div className="progress-track"><div className="progress-value" style={{ width: `${percentage}%` }} /></div>
+      <div
+        aria-label={`${goal.name}: ${percentage}% teljesítve`}
+        aria-valuemax={100}
+        aria-valuemin={0}
+        aria-valuenow={percentage}
+        className="progress-track"
+        role="progressbar"
+      >
+        <div className="progress-value" style={{ width: `${percentage}%` }} />
+      </div>
       <small>{percentage}% teljesítve</small>
     </div>
   )
