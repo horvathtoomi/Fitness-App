@@ -5,6 +5,7 @@ import { createId } from '../utils'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
 import ExerciseCard from './ExerciseCard'
+import Icon from './Icon'
 import StateMessage from './StateMessage'
 
 const emptyForm = { name: '', muscleGroup: '', equipment: '' }
@@ -30,7 +31,7 @@ export default function Catalog() {
 
   return (
     <>
-      <SectionTitle eyebrow="Katalógus" title="Gyakorlatok" action={<button className="primary-button" onClick={() => setForm(emptyForm)}>+ Saját gyakorlat</button>} />
+      <SectionTitle eyebrow="Katalógus" title="Gyakorlatok" action={<button className="primary-button" onClick={() => setForm(emptyForm)}><Icon name="add" /> Saját gyakorlat</button>} />
       {form && (
         <Card className="editor-card">
           <div className="section-title"><h3>Új saját gyakorlat</h3><button className="text-button" onClick={() => setForm(null)}>Bezárás</button></div>

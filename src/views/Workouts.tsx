@@ -4,6 +4,7 @@ import { formatDate, setCount, volume } from '../utils'
 import type { View } from './App'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
+import Icon from './Icon'
 import StateMessage from './StateMessage'
 
 export default function Workouts({ onNavigate }: { onNavigate: (view: View) => void }) {
@@ -13,7 +14,7 @@ export default function Workouts({ onNavigate }: { onNavigate: (view: View) => v
 
   return (
     <>
-      <SectionTitle eyebrow="Napló" title="Edzésnapló" action={<button className="primary-button" onClick={() => onNavigate('activeWorkout')}>{data.activeWorkout ? 'Aktív edzés →' : '+ Új edzés'}</button>} />
+      <SectionTitle eyebrow="Napló" title="Edzésnapló" action={<button className="primary-button" onClick={() => onNavigate('activeWorkout')}>{data.activeWorkout ? <>Aktív edzés <Icon name="arrow_forward" /></> : <><Icon name="add" /> Új edzés</>}</button>} />
       <Card>
         <SectionTitle title="Előzmények" />
         {data.workouts.length ? (

@@ -2,6 +2,7 @@ import { useStore } from '../data/store'
 import type { Settings as SettingsModel } from '../model'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
+import Icon from './Icon'
 import './Settings.css'
 
 export default function Settings() {
@@ -36,9 +37,9 @@ export default function Settings() {
           <div className="settings-row">
             <div><strong>Alapértelmezett pihenőidő</strong><small>Új szett után induló időzítő</small></div>
             <div className="stepper">
-              <button aria-label="Pihenőidő csökkentése" onClick={() => updateSetting('defaultRestSeconds', Math.max(0, settings.defaultRestSeconds - 5))}>−</button>
+              <button aria-label="Pihenőidő csökkentése" onClick={() => updateSetting('defaultRestSeconds', Math.max(0, settings.defaultRestSeconds - 5))}><Icon name="remove" /></button>
               <output>{settings.defaultRestSeconds} mp</output>
-              <button aria-label="Pihenőidő növelése" onClick={() => updateSetting('defaultRestSeconds', settings.defaultRestSeconds + 5)}>+</button>
+              <button aria-label="Pihenőidő növelése" onClick={() => updateSetting('defaultRestSeconds', settings.defaultRestSeconds + 5)}><Icon name="add" /></button>
             </div>
           </div>
         </div>

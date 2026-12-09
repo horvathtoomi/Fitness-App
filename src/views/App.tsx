@@ -8,18 +8,19 @@ import Templates from './Templates'
 import Statistics from './Statistics'
 import ActiveWorkout from './ActiveWorkout'
 import WorkoutSummary from './WorkoutSummary'
+import Icon from './Icon'
 import './App.css'
 
 export type View = 'dashboard' | 'catalog' | 'workouts' | 'activeWorkout' | 'workoutSummary' | 'templates' | 'statistics' | 'goals' | 'settings'
 
 const navigation: [View, string][] = [
-  ['dashboard', '⌂'],
-  ['catalog', '▦'],
-  ['workouts', '↗'],
-  ['templates', '▣'],
-  ['statistics', '▥'],
-  ['goals', '◆'],
-  ['settings', '⚙'],
+  ['dashboard', 'home'],
+  ['catalog', 'exercise'],
+  ['workouts', 'history'],
+  ['templates', 'assignment'],
+  ['statistics', 'bar_chart'],
+  ['goals', 'flag'],
+  ['settings', 'settings'],
 ]
 
 export default function App() {
@@ -51,17 +52,15 @@ export default function App() {
         <nav aria-label="Fő navigáció">
           {navigation.map(([view, icon]) => (
             <button aria-current={activeView === view ? 'page' : undefined} className={activeView === view ? 'nav-item active' : 'nav-item'} key={view} onClick={() => navigate(view)}>
-              <span className="nav-icon" aria-hidden="true">{icon}</span>{pages[view].label}
+              <span className="nav-icon"><Icon name={icon} /></span>{pages[view].label}
             </button>
           ))}
         </nav>
-        <div className="sidebar-footer"><span className="avatar">T</span><div><strong>Tom</strong><small>Demo profil</small></div></div>
       </aside>
       <main className="main-content">
         <header className="topbar">
-          <button aria-expanded={sidebarOpen} aria-label="Menü" className="mobile-menu" onClick={() => setSidebarOpen(!sidebarOpen)}>{sidebarOpen ? '×' : '☰'}</button>
+          <button aria-expanded={sidebarOpen} aria-label="Menü" className="mobile-menu" onClick={() => setSidebarOpen(!sidebarOpen)}><Icon name={sidebarOpen ? 'close' : 'menu'} /></button>
           <span className="current-page">{pages[activeView].label}</span>
-          <div className="topbar-actions"><span className="avatar">T</span></div>
         </header>
         <div className="page-content">{pages[activeView].content}</div>
       </main>

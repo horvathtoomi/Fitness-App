@@ -1,0 +1,12 @@
+A tervem egy Fitness App, mely egy olyan egyéni edzésnapló, amellyel a felhasználó edzéseket
+rögzíthet, kezelhet és nyomon követheti a fejlődését.
+A gyakorlatokat egy katalógusból választhatja ki, amelyet a nyilvános wger REST API-ról tölt le fetch segítségével, de saját gyakorlatokat is felvehet.
+Edzésenként a gyakorlatokhoz szetteket (súly, ismétlésszám) rögzíthet, az edzés befejezésekor pedig
+összegzés jelenik meg.
+
+Az edzéssablonok létrehozhatók, szerkeszthetők, és egy kattintással elindíthatók.
+Beépített pihenőidőzítő szerepel az appban, a szettek közötti visszaszámlálás végén pedig hangjelzést
+ad (Audio API).
+A heti edzésvolumen, az edzésszám és a személyes rekordok grafikonon jelennek meg,
+a kitűzött célok (pl. heti 3 edzés) haladását pedig egy jelzősáv mutatja. 
+Az adatok (edzések, sablonok, célok, beállítások) localStorage-ben perzisztálódnak, így az alkalmazás újraindítás után is megőrzi az állapotot.

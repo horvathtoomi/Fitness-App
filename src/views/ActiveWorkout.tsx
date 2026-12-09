@@ -7,6 +7,7 @@ import Card from './Card'
 import ExerciseSelect from './ExerciseSelect'
 import RestTimer from './RestTimer'
 import SectionTitle from './SectionTitle'
+import Icon from './Icon'
 import StateMessage from './StateMessage'
 
 export default function ActiveWorkout({ onNavigate }: { onNavigate: (view: View) => void }) {
@@ -75,12 +76,12 @@ export default function ActiveWorkout({ onNavigate }: { onNavigate: (view: View)
                 </div>
               ))}
             </div>
-            <button className="secondary-button" onClick={() => addSet(exerciseIndex)}>+ Szett hozzáadása</button>
+            <button className="secondary-button" onClick={() => addSet(exerciseIndex)}><Icon name="add" /> Szett hozzáadása</button>
           </Card>
         ))}
       </div>
       <Card className="toolbar">
-        <ExerciseSelect label="+ Gyakorlat hozzáadása a katalógusból" onSelect={(exercise) => updateExercises([...workout.exercises, { exerciseId: exercise.id, exerciseNameSnapshot: exercise.name, sets: [] }])} />
+        <ExerciseSelect label="Gyakorlat hozzáadása a katalógusból" onSelect={(exercise) => updateExercises([...workout.exercises, { exerciseId: exercise.id, exerciseNameSnapshot: exercise.name, sets: [] }])} />
       </Card>
       <div className="workout-actions">
         <button className="secondary-button" onClick={discard}>Edzés elvetése</button>

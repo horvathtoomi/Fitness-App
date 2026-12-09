@@ -5,6 +5,7 @@ import { upsert } from '../utils'
 import Card from './Card'
 import GoalProgress from './GoalProgress'
 import SectionTitle from './SectionTitle'
+import Icon from './Icon'
 import StateMessage from './StateMessage'
 
 const emptyGoal: Goal = { id: '', name: '', type: 'workout-count', targetValue: 3 }
@@ -20,7 +21,7 @@ export default function Goals() {
 
   return (
     <>
-      <SectionTitle eyebrow="Következetesség" title="Célok" action={<button className="primary-button" onClick={() => setDraft(emptyGoal)}>+ Új cél</button>} />
+      <SectionTitle eyebrow="Következetesség" title="Célok" action={<button className="primary-button" onClick={() => setDraft(emptyGoal)}><Icon name="add" /> Új cél</button>} />
       {draft && (
         <Card className="editor-card">
           <div className="section-title"><h3>{draft.id ? 'Cél szerkesztése' : 'Új heti cél'}</h3><button className="text-button" onClick={() => setDraft(null)}>Bezárás</button></div>
@@ -36,7 +37,7 @@ export default function Goals() {
         <div className="goal-grid">
           {data.goals.map((goal) => (
             <Card className="large-goal" key={goal.id}>
-              <span className="goal-symbol" aria-hidden="true">{goal.type === 'volume' ? '↗' : '◆'}</span>
+              <span className="goal-symbol"><Icon name={goal.type === 'volume' ? 'trending_up' : 'flag'} /></span>
               <h3>{goal.name}</h3>
               <p>Heti cél</p>
               <strong>{goal.targetValue.toLocaleString('hu-HU')} {goal.type === 'volume' ? data.settings.weightUnit : 'edzés'}</strong>

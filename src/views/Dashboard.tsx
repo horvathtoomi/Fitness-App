@@ -3,6 +3,7 @@ import { formatDate, sum, volume } from '../utils'
 import type { View } from './App'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
+import Icon from './Icon'
 import GoalProgress from './GoalProgress'
 
 export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => void }) {
@@ -17,7 +18,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => 
           <h1>Építsd fel az erődet.</h1>
           <p>Kövesd a haladásod, és maradj következetes minden héten.</p>
         </div>
-        <button className="primary-button" onClick={() => onNavigate('activeWorkout')}>+ Új edzés</button>
+        <button className="primary-button" onClick={() => onNavigate('activeWorkout')}><Icon name="add" /> Új edzés</button>
       </div>
       <div className="stats-grid">
         <Card><span className="stat-label">Edzések</span><strong>{data.workouts.length}</strong><small>Összesen</small></Card>
@@ -26,11 +27,11 @@ export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => 
       </div>
       <div className="dashboard-grid">
         <Card>
-          <SectionTitle title="Legutóbbi edzések" action={<button className="text-button" onClick={() => onNavigate('workouts')}>Mind →</button>} />
+          <SectionTitle title="Legutóbbi edzések" action={<button className="text-button" onClick={() => onNavigate('workouts')}>Mind <Icon name="arrow_forward" /></button>} />
           <div className="stack-list">
             {data.workouts.slice(0, 3).map((workout) => (
               <div className="list-row" key={workout.id}>
-                <div className="icon-box">↗</div>
+                <div className="icon-box"><Icon name="fitness_center" /></div>
                 <div><strong>{workout.exercises.map((item) => item.exerciseNameSnapshot).join(' · ')}</strong><small>{formatDate(workout.startedAt)}</small></div>
                 <span className="row-value">{volume(workout).toLocaleString('hu-HU')} {data.settings.weightUnit}</span>
               </div>
@@ -38,7 +39,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => 
           </div>
         </Card>
         <Card>
-          <SectionTitle title="Célok" action={<button className="text-button" onClick={() => onNavigate('goals')}>Mind →</button>} />
+          <SectionTitle title="Célok" action={<button className="text-button" onClick={() => onNavigate('goals')}>Mind <Icon name="arrow_forward" /></button>} />
           <div className="stack-list">
             {data.goals.map((goal) => <GoalProgress goal={goal} key={goal.id} />)}
           </div>

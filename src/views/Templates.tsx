@@ -6,6 +6,7 @@ import type { View } from './App'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
 import StateMessage from './StateMessage'
+import Icon from './Icon'
 import TemplateEditor from './TemplateEditor'
 
 export default function Templates({ onNavigate }: { onNavigate: (view: View) => void }) {
@@ -19,14 +20,14 @@ export default function Templates({ onNavigate }: { onNavigate: (view: View) => 
 
   return (
     <>
-      <SectionTitle eyebrow="Készülj fel előre" title="Edzéssablonok" action={<button className="primary-button" onClick={() => setEditingTemplate({ id: '', name: '', exercises: [] })}>+ Új sablon</button>} />
+      <SectionTitle eyebrow="Készülj fel előre" title="Edzéssablonok" action={<button className="primary-button" onClick={() => setEditingTemplate({ id: '', name: '', exercises: [] })}><Icon name="add" /> Új sablon</button>} />
       {editingTemplate && <TemplateEditor key={editingTemplate.id} template={editingTemplate} onClose={() => setEditingTemplate(null)} />}
       {data.templates.length ? (
         <div className="template-grid">
           {data.templates.map((template) => (
             <Card className="template-card" key={template.id}>
               <div className="template-top">
-                <span className="exercise-icon" aria-hidden="true">▣</span>
+                <span className="exercise-icon"><Icon name="assignment" /></span>
                 <button className="text-button" onClick={() => setEditingTemplate(template)}>Szerkesztés</button>
               </div>
               <h3>{template.name}</h3>
