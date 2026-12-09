@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { mockAppData } from '../data/mockData'
+import { useStore } from '../data/store'
 import type { Workout } from '../model'
 import type { View } from './App'
 import Card from './Card'
@@ -8,26 +8,23 @@ import StateMessage from './StateMessage'
 import { volume } from '../utils'
 
 export default function Workouts({ onNavigate }: { onNavigate: (view: View) => void }) {
+  const { data, setData } = useStore()
   const [selectedWorkout, setSelectedWorkout] = useState<string | null>(null)
 
   return (
     <>
-      <SectionTitle eyebrow="Napló" title="Edzésnapló" action={<button className="primary-button" onClick={() => onNavigate('activeWorkout')}>+ Új edzés</button>} />
-      {mockAppData.activeWorkout && (
-        <Card className="active-card">
-          <div><span className="eyebrow">Folyamatban</span><h3>Aktív edzés</h3><p>{mockAppData.activeWorkout.exercises[0]?.exerciseNameSnapshot ?? 'Nincs hozzáadott gyakorlat'}</p></div>
-          <button className="primary-button" onClick={() => onNavigate('activeWorkout')}>Folytatás →</button>
-        </Card>
-      )}
+      <SectionTitle eyebrow="Napló" title="Edzésnapló" action={<button className="primary-button" onClick={() => onNavigate('activeWorkout')}>{data.activeWorkout ? 'Aktív edzés →' : '+ Új edzés'}</button>} />
       <Card>
         <SectionTitle title="Előzmények" />
-        {mockAppData.workouts.length ? (
+        {data.workouts.length ? (
           <div className="history-list">
-            {mockAppData.workouts.map((workout) => (
+            {data.workouts.map((workout) => (
               <WorkoutHistoryRow
                 expanded={selectedWorkout === workout.id}
                 key={workout.id}
+                onDelete={() => setData({ ...data, workouts: data.workouts.filter((item) => item.id !== workout.id) })}
                 onToggle={() => setSelectedWorkout((current) => current === workout.id ? null : workout.id)}
+                unit={data.settings.weightUnit}
                 workout={workout}
               />
             ))}
@@ -43,11 +40,15 @@ export default function Workouts({ onNavigate }: { onNavigate: (view: View) => v
 function WorkoutHistoryRow({
   workout,
   expanded,
+  unit,
   onToggle,
+  onDelete,
 }: {
   workout: Workout
   expanded: boolean
+  unit: string
   onToggle: () => void
+  onDelete: () => void
 }) {
   const setCount = workout.exercises.reduce((count, exercise) => count + exercise.sets.length, 0)
   const detailsId = `details-${workout.id}`
@@ -61,7 +62,7 @@ function WorkoutHistoryRow({
         </div>
         <div className="history-copy">
           <strong>{workout.exercises.map((item) => item.exerciseNameSnapshot).join(' · ')}</strong>
-          <small>{setCount} szett · {volume(workout).toLocaleString('hu-HU')} kg</small>
+          <small>{setCount} szett · {volume(workout).toLocaleString('hu-HU')} {unit}</small>
         </div>
         <button aria-controls={detailsId} aria-expanded={expanded} className="text-button" onClick={onToggle}>
           {expanded ? 'Bezárás' : 'Részletek'}
@@ -69,13 +70,14 @@ function WorkoutHistoryRow({
       </div>
       {expanded && (
         <div className="history-details" id={detailsId}>
-          {workout.exercises.map((exercise) => (
-            <div className="history-detail-row" key={exercise.exerciseId}>
+          {workout.exercises.map((exercise, index) => (
+            <div className="history-detail-row" key={index}>
               <strong>{exercise.exerciseNameSnapshot}</strong>
-              <span>{exercise.sets.map((set) => `${set.weight} kg × ${set.repetitions}`).join(' · ')}</span>
+              <span>{exercise.sets.map((set) => `${set.weight} ${unit} × ${set.repetitions}`).join(' · ')}</span>
             </div>
           ))}
           {workout.note && <p>{workout.note}</p>}
+          <button className="text-button" onClick={onDelete}>Törlés</button>
         </div>
       )}
     </div>

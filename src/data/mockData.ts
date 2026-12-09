@@ -2,54 +2,6 @@ import type { AppData, Exercise, Goal, Settings, Workout, WorkoutTemplate } from
 
 const exercises: Exercise[] = [
   {
-    id: 'exercise-squat',
-    name: 'Barbell Squat',
-    muscleGroups: ['Quadriceps', 'Glutes'],
-    equipment: 'Barbell',
-    source: 'api',
-    externalId: 'wger-1',
-  },
-  {
-    id: 'exercise-bench-press',
-    name: 'Bench Press',
-    muscleGroups: ['Chest', 'Triceps'],
-    equipment: 'Barbell',
-    source: 'api',
-    externalId: 'wger-2',
-  },
-  {
-    id: 'exercise-deadlift',
-    name: 'Deadlift',
-    muscleGroups: ['Back', 'Glutes', 'Hamstrings'],
-    equipment: 'Barbell',
-    source: 'api',
-    externalId: 'wger-3',
-  },
-  {
-    id: 'exercise-overhead-press',
-    name: 'Overhead Press',
-    muscleGroups: ['Shoulders', 'Triceps'],
-    equipment: 'Dumbbell',
-    source: 'api',
-    externalId: 'wger-4',
-  },
-  {
-    id: 'exercise-pull-up',
-    name: 'Pull-up',
-    muscleGroups: ['Back', 'Biceps'],
-    equipment: 'Bodyweight',
-    source: 'api',
-    externalId: 'wger-5',
-  },
-  {
-    id: 'exercise-lunge',
-    name: 'Walking Lunge',
-    muscleGroups: ['Quadriceps', 'Glutes'],
-    equipment: 'Dumbbell',
-    source: 'api',
-    externalId: 'wger-6',
-  },
-  {
     id: 'exercise-cable-row',
     name: 'Seated Cable Row',
     muscleGroups: ['Back', 'Biceps'],
@@ -325,24 +277,6 @@ const settings: Settings = {
   autoStartRestTimer: true,
 }
 
-const activeWorkout: Workout = {
-  id: 'workout-active-demo',
-  startedAt: '2026-11-05T16:00:00.000Z',
-  completedAt: null,
-  status: 'in-progress',
-  exercises: [
-    {
-      exerciseId: 'exercise-bench-press',
-      exerciseNameSnapshot: 'Bench Press',
-      order: 0,
-      sets: [
-        { id: 'set-active-1', weight: 50, repetitions: 10, completed: true },
-        { id: 'set-active-2', weight: 55, repetitions: 8, completed: false },
-      ],
-    },
-  ],
-}
-
 export const mockAppData: AppData = {
   schemaVersion: 1,
   exercises,
@@ -350,5 +284,5 @@ export const mockAppData: AppData = {
   templates,
   goals,
   settings,
-  activeWorkout,
+  activeWorkout: null,
 }

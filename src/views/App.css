@@ -112,7 +112,7 @@ input:focus { border-color: var(--green); }
   white-space: nowrap;
   clip-path: inset(50%);
 }
-.toolbar select, .field-label input, .field-label select {
+.toolbar input, .toolbar select, .set-row input, .field-label input, .field-label select {
   min-width: 0;
   padding: 11px 13px;
   border: 1px solid var(--line);
@@ -156,7 +156,7 @@ input:focus { border-color: var(--green); }
 .workout-exercise-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .workout-exercise-heading h3 { margin: 0; }
 .set-table { display: grid; margin-bottom: 16px; }
-.set-row { display: grid; grid-template-columns: 0.6fr 1fr 1fr 1fr; align-items: center; gap: 12px; padding: 12px 8px; border-top: 1px solid var(--line); font-size: 13px; }
+.set-row { display: grid; grid-template-columns: 0.6fr 1fr 1fr 0.6fr; align-items: center; gap: 12px; padding: 12px 8px; border-top: 1px solid var(--line); font-size: 13px; }
 .set-header { color: var(--muted); font-size: 11px; font-weight: 700; }
 .set-status { color: var(--muted); }
 .set-status.complete { color: var(--green); font-weight: 700; }
@@ -215,3 +215,5 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+.set-row input { width: 100%; }
+.chart-card + .chart-card { margin-top: 20px; }

@@ -1,15 +1,15 @@
-import { useState } from 'react'
-import { mockAppData } from '../data/mockData'
+import { useStore } from '../data/store'
 import type { Settings as SettingsModel } from '../model'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
 import './Settings.css'
 
 export default function Settings() {
-  const [settings, setSettings] = useState<SettingsModel>(mockAppData.settings)
+  const { data, setData } = useStore()
+  const settings = data.settings
 
   function updateSetting<Key extends keyof SettingsModel>(key: Key, value: SettingsModel[Key]) {
-    setSettings((current) => ({ ...current, [key]: value }))
+    setData({ ...data, settings: { ...settings, [key]: value } })
   }
 
   return (
@@ -53,14 +53,6 @@ export default function Settings() {
             <input checked={settings.autoStartRestTimer} onChange={(event) => updateSetting('autoStartRestTimer', event.target.checked)} type="checkbox" />
           </label>
         </div>
-        <div className="settings-section">
-          <h3>Adatok</h3>
-          <div className="settings-row">
-            <div><strong>Adatok exportálása vagy importálása</strong><small>JSON-fájl biztonsági mentéshez</small></div>
-            <button className="secondary-button" disabled>Hamarosan</button>
-          </div>
-        </div>
-        <p className="form-note">A beállítások jelenleg csak ebben a bemutató munkamenetben élnek.</p>
       </Card>
     </>
   )

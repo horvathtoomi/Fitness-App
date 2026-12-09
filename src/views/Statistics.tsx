@@ -1,43 +1,40 @@
-import { mockAppData } from '../data/mockData'
-import { volume } from '../utils'
-import Card from './Card'
+import { useStore } from '../data/store'
+import { volume, weekStart } from '../utils'
+import BarChart from './BarChart'
 import SectionTitle from './SectionTitle'
-import StateMessage from './StateMessage'
+
+const weekCount = 8
 
 export default function Statistics() {
-  const workouts = [...mockAppData.workouts].slice(0, 6).reverse()
-  const volumes = workouts.map(volume)
-  const maxVolume = Math.max(...volumes, 1)
-  const totalVolume = volumes.reduce((total, value) => total + value, 0)
+  const { data } = useStore()
+  const unit = data.settings.weightUnit
+
+  const weeks = Array.from({ length: weekCount }, (_, index) => {
+    const start = new Date(weekStart(new Date()))
+    start.setDate(start.getDate() - (weekCount - 1 - index) * 7)
+    const workouts = data.workouts.filter((workout) => weekStart(workout.startedAt) === start.getTime())
+    return {
+      label: new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' }).format(start),
+      count: workouts.length,
+      volume: workouts.reduce((total, workout) => total + volume(workout), 0),
+    }
+  })
+
+  const records = new Map<string, number>()
+  for (const workout of data.workouts) {
+    for (const exercise of workout.exercises) {
+      for (const set of exercise.sets) {
+        records.set(exercise.exerciseNameSnapshot, Math.max(records.get(exercise.exerciseNameSnapshot) ?? 0, set.weight))
+      }
+    }
+  }
 
   return (
     <>
-      <SectionTitle eyebrow="A fejlődésed" title="Statisztika" action={<span className="status-pill">Mock adatok</span>} />
-      <div className="stats-grid">
-        <Card><span className="stat-label">Edzések</span><strong>{mockAppData.workouts.length}</strong><small>rögzített edzés</small></Card>
-        <Card><span className="stat-label">Összvolumen</span><strong>{totalVolume.toLocaleString('hu-HU')} kg</strong><small>utolsó 6 edzés</small></Card>
-        <Card><span className="stat-label">Átlagos volumen</span><strong>{Math.round(totalVolume / Math.max(workouts.length, 1)).toLocaleString('hu-HU')} kg</strong><small>edzésenként</small></Card>
-      </div>
-      <Card className="chart-card">
-        <SectionTitle title="Edzésenkénti volumen" />
-        {workouts.length > 0 ? (
-          <div className="volume-chart" role="img" aria-label="Edzésenkénti összvolumen kilogrammban">
-            {workouts.map((workout, index) => {
-              const value = volumes[index]
-              const date = new Date(workout.startedAt)
-              return (
-                <div className="chart-column" key={workout.id}>
-                  <strong>{value.toLocaleString('hu-HU')}</strong>
-                  <div className="chart-track"><div className="chart-bar" style={{ height: `${Math.max((value / maxVolume) * 100, 4)}%` }} /></div>
-                  <small>{new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' }).format(date)}</small>
-                </div>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="empty-state"><StateMessage kind="empty" title="Még nincs mit megjeleníteni" description="Az edzésnaplóban rögzített edzések után itt látod a fejlődésed." /></div>
-        )}
-      </Card>
+      <SectionTitle eyebrow="A fejlődésed" title="Statisztika" />
+      <BarChart title={`Heti volumen (${unit})`} items={weeks.map((week) => ({ label: week.label, value: week.volume }))} />
+      <BarChart title="Heti edzésszám" items={weeks.map((week) => ({ label: week.label, value: week.count }))} />
+      <BarChart title={`Személyes rekordok (${unit})`} items={[...records].map(([label, value]) => ({ label, value }))} />
     </>
   )
 }

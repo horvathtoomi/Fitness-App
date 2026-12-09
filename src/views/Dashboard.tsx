@@ -1,4 +1,4 @@
-import { mockAppData } from '../data/mockData'
+import { useStore } from '../data/store'
 import { formatDate, volume } from '../utils'
 import type { View } from './App'
 import Card from './Card'
@@ -6,8 +6,9 @@ import SectionTitle from './SectionTitle'
 import GoalProgress from './GoalProgress'
 
 export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => void }) {
-  const latestWorkouts = mockAppData.workouts.slice(0, 3)
-  const totalVolume = mockAppData.workouts.reduce((total, workout) => total + volume(workout), 0)
+  const { data } = useStore()
+  const latestWorkouts = data.workouts.slice(0, 3)
+  const totalVolume = data.workouts.reduce((total, workout) => total + volume(workout), 0)
 
   return (
     <>
@@ -23,9 +24,9 @@ export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => 
       </div>
 
       <div className="stats-grid">
-        <Card><span className="stat-label">Edzések</span><strong>{mockAppData.workouts.length}</strong><small>Összesen</small></Card>
-        <Card><span className="stat-label">Összvolumen</span><strong>{totalVolume.toLocaleString('hu-HU')} kg</strong><small>Mock adatok alapján</small></Card>
-        <Card><span className="stat-label">Aktív célok</span><strong>{mockAppData.goals.length}</strong><small>Ezen a héten</small></Card>
+        <Card><span className="stat-label">Edzések</span><strong>{data.workouts.length}</strong><small>Összesen</small></Card>
+        <Card><span className="stat-label">Összvolumen</span><strong>{totalVolume.toLocaleString('hu-HU')} {data.settings.weightUnit}</strong><small>Összesen</small></Card>
+        <Card><span className="stat-label">Aktív célok</span><strong>{data.goals.length}</strong><small>Ezen a héten</small></Card>
       </div>
 
       <div className="dashboard-grid">
@@ -36,7 +37,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => 
               <div className="list-row" key={workout.id}>
                 <div className="icon-box">↗</div>
                 <div><strong>{workout.exercises.map((item) => item.exerciseNameSnapshot).join(' · ')}</strong><small>{formatDate(workout.startedAt)}</small></div>
-                <span className="row-value">{volume(workout).toLocaleString('hu-HU')} kg</span>
+                <span className="row-value">{volume(workout).toLocaleString('hu-HU')} {data.settings.weightUnit}</span>
               </div>
             ))}
           </div>
@@ -44,7 +45,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => 
         <Card>
           <SectionTitle title="Célok" action={<button className="text-button" onClick={() => onNavigate('goals')}>Mind →</button>} />
           <div className="stack-list">
-            {mockAppData.goals.map((goal) => <GoalProgress goal={goal} key={goal.id} />)}
+            {data.goals.map((goal) => <GoalProgress goal={goal} key={goal.id} />)}
           </div>
         </Card>
       </div>

@@ -1,18 +1,24 @@
 import { useState } from 'react'
-import { mockAppData } from '../data/mockData'
+import { useStore } from '../data/store'
+import { useExercises } from '../data/useExercises'
+import { createId } from '../utils'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
 import ExerciseCard from './ExerciseCard'
 import StateMessage from './StateMessage'
 
+const emptyForm = { name: '', muscleGroup: '', equipment: '', notes: '' }
+
 export default function Catalog() {
+  const { data, setData } = useStore()
+  const { exercises, status } = useExercises()
   const [query, setQuery] = useState('')
   const [muscleGroup, setMuscleGroup] = useState('')
   const [equipment, setEquipment] = useState('')
-  const [showExerciseForm, setShowExerciseForm] = useState(false)
-  const muscleGroups = [...new Set(mockAppData.exercises.flatMap((exercise) => exercise.muscleGroups))].sort()
-  const equipmentTypes = [...new Set(mockAppData.exercises.map((exercise) => exercise.equipment))].sort()
-  const filteredExercises = mockAppData.exercises.filter((exercise) => {
+  const [form, setForm] = useState<typeof emptyForm | null>(null)
+  const muscleGroups = [...new Set(exercises.flatMap((exercise) => exercise.muscleGroups))].sort()
+  const equipmentTypes = [...new Set(exercises.flatMap((exercise) => exercise.equipment ?? []))].sort()
+  const filteredExercises = exercises.filter((exercise) => {
     const matchesQuery = `${exercise.name} ${exercise.muscleGroups.join(' ')} ${exercise.equipment}`
       .toLocaleLowerCase('hu-HU')
       .includes(query.toLocaleLowerCase('hu-HU'))
@@ -21,20 +27,32 @@ export default function Catalog() {
       && (!equipment || exercise.equipment === equipment)
   })
 
+  function save(values: typeof emptyForm) {
+    const exercise = {
+      id: createId(),
+      name: values.name,
+      muscleGroups: values.muscleGroup ? [values.muscleGroup] : [],
+      equipment: values.equipment || undefined,
+      notes: values.notes || undefined,
+      source: 'custom' as const,
+    }
+    setData({ ...data, exercises: [...data.exercises, exercise] })
+    setForm(null)
+  }
+
   return (
     <>
-      <SectionTitle eyebrow="Katalógus" title="Gyakorlatok" action={<button className="primary-button" onClick={() => setShowExerciseForm((current) => !current)}>+ Saját gyakorlat</button>} />
-      {showExerciseForm && (
+      <SectionTitle eyebrow="Katalógus" title="Gyakorlatok" action={<button className="primary-button" onClick={() => setForm(emptyForm)}>+ Saját gyakorlat</button>} />
+      {form && (
         <Card className="editor-card">
-          <div className="section-title"><h3>Új saját gyakorlat</h3><button className="text-button" onClick={() => setShowExerciseForm(false)}>Bezárás</button></div>
+          <div className="section-title"><h3>Új saját gyakorlat</h3><button className="text-button" onClick={() => setForm(null)}>Bezárás</button></div>
           <div className="form-grid">
-            <label className="field-label">Gyakorlat neve<input placeholder="Például: Evezés" /></label>
-            <label className="field-label">Izomcsoport<input placeholder="Például: Hát" /></label>
-            <label className="field-label">Eszköz<input placeholder="Például: Kábel" /></label>
-            <label className="field-label">Megjegyzés<input placeholder="Opcionális" /></label>
+            <label className="field-label">Gyakorlat neve<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Például: Evezés" /></label>
+            <label className="field-label">Izomcsoport<input value={form.muscleGroup} onChange={(event) => setForm({ ...form, muscleGroup: event.target.value })} placeholder="Például: Hát" /></label>
+            <label className="field-label">Eszköz<input value={form.equipment} onChange={(event) => setForm({ ...form, equipment: event.target.value })} placeholder="Például: Kábel" /></label>
+            <label className="field-label">Megjegyzés<input value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} placeholder="Opcionális" /></label>
           </div>
-          <p className="form-note">Bemutató mód: a gyakorlatok mentése még nincs bekötve.</p>
-          <div className="form-actions"><button className="secondary-button" onClick={() => setShowExerciseForm(false)}>Mégse</button><button className="primary-button" disabled>Mentés</button></div>
+          <div className="form-actions"><button className="secondary-button" onClick={() => setForm(null)}>Mégse</button><button className="primary-button" disabled={!form.name} onClick={() => save(form)}>Mentés</button></div>
         </Card>
       )}
       <Card className="toolbar">
@@ -51,6 +69,8 @@ export default function Catalog() {
           {equipmentTypes.map((type) => <option key={type} value={type}>{type}</option>)}
         </select>
       </Card>
+      {status === 'loading' && <Card className="empty-state"><StateMessage kind="loading" title="Katalógus betöltése" description="Gyakorlatok letöltése a wger API-ról..." /></Card>}
+      {status === 'error' && <Card className="empty-state"><StateMessage kind="error" title="A katalógus nem érhető el" description="Csak a saját gyakorlataid látszanak." /></Card>}
       {filteredExercises.length ? (
         <div className="exercise-grid">{filteredExercises.map((exercise) => <ExerciseCard exercise={exercise} key={exercise.id} />)}</div>
       ) : (

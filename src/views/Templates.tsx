@@ -1,13 +1,21 @@
 import { useState } from 'react'
-import { mockAppData } from '../data/mockData'
+import { useStore } from '../data/store'
 import type { WorkoutTemplate } from '../model'
+import { newWorkout } from '../utils'
 import type { View } from './App'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
 import StateMessage from './StateMessage'
+import TemplateEditor from './TemplateEditor'
 
 export default function Templates({ onNavigate }: { onNavigate: (view: View) => void }) {
+  const { data, setData } = useStore()
   const [editingTemplate, setEditingTemplate] = useState<WorkoutTemplate | null>(null)
+
+  function start(template: WorkoutTemplate) {
+    setData({ ...data, activeWorkout: newWorkout(template) })
+    onNavigate('activeWorkout')
+  }
 
   return (
     <>
@@ -16,32 +24,15 @@ export default function Templates({ onNavigate }: { onNavigate: (view: View) => 
         title="Edzéssablonok"
         action={<button className="primary-button" onClick={() => setEditingTemplate({ id: '', name: '', exercises: [] })}>+ Új sablon</button>}
       />
-      {editingTemplate && (
-        <Card className="editor-card">
-          <div className="section-title">
-            <h3>{editingTemplate.id ? 'Sablon szerkesztése' : 'Új sablon'}</h3>
-            <button className="text-button" onClick={() => setEditingTemplate(null)}>Bezárás</button>
-          </div>
-          <label className="field-label">Sablon neve<input defaultValue={editingTemplate.name} placeholder="Például: Felsőtest" /></label>
-          {editingTemplate.exercises.length > 0 && (
-            <div className="template-exercises">
-              <strong>Tervezett gyakorlatok</strong>
-              {editingTemplate.exercises.map((exercise) => (
-                <span key={exercise.exerciseId}>{exercise.exerciseNameSnapshot}<small>{exercise.plannedSets.length} szett</small></span>
-              ))}
-            </div>
-          )}
-          <p className="form-note">Ez a felület jelenleg bemutató módú; a változtatások nem mentődnek.</p>
-          <div className="form-actions"><button className="secondary-button" onClick={() => setEditingTemplate(null)}>Mégse</button><button className="primary-button" disabled>Mentés</button></div>
-        </Card>
-      )}
-      {mockAppData.templates.length ? (
+      {editingTemplate && <TemplateEditor key={editingTemplate.id} template={editingTemplate} onClose={() => setEditingTemplate(null)} />}
+      {data.templates.length ? (
         <div className="template-grid">
-          {mockAppData.templates.map((template) => (
+          {data.templates.map((template) => (
             <TemplateCard
+              disabled={!!data.activeWorkout}
               key={template.id}
               onEdit={() => setEditingTemplate(template)}
-              onStart={() => onNavigate('activeWorkout')}
+              onStart={() => start(template)}
               template={template}
             />
           ))}
@@ -55,10 +46,12 @@ export default function Templates({ onNavigate }: { onNavigate: (view: View) => 
 
 function TemplateCard({
   template,
+  disabled,
   onEdit,
   onStart,
 }: {
   template: WorkoutTemplate
+  disabled: boolean
   onEdit: () => void
   onStart: () => void
 }) {
@@ -73,13 +66,13 @@ function TemplateCard({
       <h3>{template.name}</h3>
       <p>{template.exercises.length} gyakorlat · {setCount} tervezett szett</p>
       <div className="template-exercises">
-        {template.exercises.map((exercise) => (
-          <span key={exercise.exerciseId}>
+        {template.exercises.map((exercise, index) => (
+          <span key={index}>
             {exercise.exerciseNameSnapshot}<small>{exercise.plannedSets.length} szett</small>
           </span>
         ))}
       </div>
-      <button className="secondary-button full-width" disabled onClick={onStart}>Edzés indítása hamarosan</button>
+      <button className="secondary-button full-width" disabled={disabled} onClick={onStart}>{disabled ? 'Már fut egy edzés' : 'Edzés indítása'}</button>
     </Card>
   )
 }

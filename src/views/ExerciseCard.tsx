@@ -10,6 +10,5 @@ export default function ExerciseCard({ exercise }: { exercise: Exercise }) {
       <p>{exercise.muscleGroups.join(' · ')}</p>
       <small>{exercise.equipment}</small>
     </div>
-    <button className="more-button" aria-label={`${exercise.name} menüje`}>•••</button>
   </Card>
 }
