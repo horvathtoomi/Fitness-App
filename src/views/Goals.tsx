@@ -1,23 +1,20 @@
 import { useState } from 'react'
 import { useStore } from '../data/store'
 import type { Goal } from '../model'
-import { createId } from '../utils'
+import { upsert } from '../utils'
 import Card from './Card'
 import GoalProgress from './GoalProgress'
 import SectionTitle from './SectionTitle'
 import StateMessage from './StateMessage'
 
-const emptyGoal: Goal = { id: '', name: '', type: 'workout-count', targetValue: 3, period: 'weekly' }
+const emptyGoal: Goal = { id: '', name: '', type: 'workout-count', targetValue: 3 }
 
 export default function Goals() {
   const { data, setData } = useStore()
   const [draft, setDraft] = useState<Goal | null>(null)
 
-  function save(goal: Goal) {
-    const goals = goal.id
-      ? data.goals.map((item) => item.id === goal.id ? goal : item)
-      : [...data.goals, { ...goal, id: createId() }]
-    setData({ ...data, goals })
+  const save = (goal: Goal) => {
+    setData({ ...data, goals: upsert(data.goals, goal) })
     setDraft(null)
   }
 

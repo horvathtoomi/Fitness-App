@@ -1,5 +1,5 @@
 import { useStore } from '../data/store'
-import { formatDate, volume } from '../utils'
+import { formatDate, sum, volume } from '../utils'
 import type { View } from './App'
 import Card from './Card'
 import SectionTitle from './SectionTitle'
@@ -7,8 +7,7 @@ import GoalProgress from './GoalProgress'
 
 export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => void }) {
   const { data } = useStore()
-  const latestWorkouts = data.workouts.slice(0, 3)
-  const totalVolume = data.workouts.reduce((total, workout) => total + volume(workout), 0)
+  const totalVolume = sum(data.workouts.map(volume))
 
   return (
     <>
@@ -18,22 +17,18 @@ export default function Dashboard({ onNavigate }: { onNavigate: (view: View) => 
           <h1>Építsd fel az erődet.</h1>
           <p>Kövesd a haladásod, és maradj következetes minden héten.</p>
         </div>
-        <button className="primary-button" onClick={() => onNavigate('activeWorkout')}>
-          + Új edzés
-        </button>
+        <button className="primary-button" onClick={() => onNavigate('activeWorkout')}>+ Új edzés</button>
       </div>
-
       <div className="stats-grid">
         <Card><span className="stat-label">Edzések</span><strong>{data.workouts.length}</strong><small>Összesen</small></Card>
         <Card><span className="stat-label">Összvolumen</span><strong>{totalVolume.toLocaleString('hu-HU')} {data.settings.weightUnit}</strong><small>Összesen</small></Card>
         <Card><span className="stat-label">Aktív célok</span><strong>{data.goals.length}</strong><small>Ezen a héten</small></Card>
       </div>
-
       <div className="dashboard-grid">
         <Card>
           <SectionTitle title="Legutóbbi edzések" action={<button className="text-button" onClick={() => onNavigate('workouts')}>Mind →</button>} />
           <div className="stack-list">
-            {latestWorkouts.map((workout) => (
+            {data.workouts.slice(0, 3).map((workout) => (
               <div className="list-row" key={workout.id}>
                 <div className="icon-box">↗</div>
                 <div><strong>{workout.exercises.map((item) => item.exerciseNameSnapshot).join(' · ')}</strong><small>{formatDate(workout.startedAt)}</small></div>

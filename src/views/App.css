@@ -103,15 +103,6 @@ input:focus { border-color: var(--green); }
   outline: 3px solid #e58b50;
   outline-offset: 2px;
 }
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
 .toolbar input, .toolbar select, .set-row input, .field-label input, .field-label select {
   min-width: 0;
   padding: 11px 13px;

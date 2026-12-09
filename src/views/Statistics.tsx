@@ -1,5 +1,5 @@
 import { useStore } from '../data/store'
-import { volume, weekStart } from '../utils'
+import { formatDate, sum, volume, weekStart } from '../utils'
 import BarChart from './BarChart'
 import SectionTitle from './SectionTitle'
 
@@ -13,20 +13,12 @@ export default function Statistics() {
     const start = new Date(weekStart(new Date()))
     start.setDate(start.getDate() - (weekCount - 1 - index) * 7)
     const workouts = data.workouts.filter((workout) => weekStart(workout.startedAt) === start.getTime())
-    return {
-      label: new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' }).format(start),
-      count: workouts.length,
-      volume: workouts.reduce((total, workout) => total + volume(workout), 0),
-    }
+    return { label: formatDate(start, { month: 'short', day: 'numeric' }), count: workouts.length, volume: sum(workouts.map(volume)) }
   })
 
   const records = new Map<string, number>()
-  for (const workout of data.workouts) {
-    for (const exercise of workout.exercises) {
-      for (const set of exercise.sets) {
-        records.set(exercise.exerciseNameSnapshot, Math.max(records.get(exercise.exerciseNameSnapshot) ?? 0, set.weight))
-      }
-    }
+  for (const exercise of data.workouts.flatMap((workout) => workout.exercises)) {
+    records.set(exercise.exerciseNameSnapshot, Math.max(records.get(exercise.exerciseNameSnapshot) ?? 0, ...exercise.sets.map((set) => set.weight)))
   }
 
   return (

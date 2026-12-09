@@ -15,15 +15,16 @@ export async function fetchExercises() {
   const response = await fetch(`https://wger.de/api/v2/exerciseinfo/?language=${english}&limit=100`)
   if (!response.ok) throw new Error('A katalógus nem tölthető be')
   const json: { results: WgerExercise[] } = await response.json()
-  cache = json.results
-    .filter((item) => item.translations.some((translation) => translation.language === english))
-    .map((item): Exercise => ({
+  cache = json.results.flatMap((item): Exercise[] => {
+    const translation = item.translations.find((translation) => translation.language === english)
+    if (!translation) return []
+    return [{
       id: `wger-${item.id}`,
-      name: item.translations.find((translation) => translation.language === english)!.name,
+      name: translation.name,
       muscleGroups: item.muscles.map((muscle) => muscle.name_en || muscle.name),
       equipment: item.equipment[0]?.name,
       source: 'api',
-      externalId: String(item.id),
-    }))
+    }]
+  })
   return cache
 }

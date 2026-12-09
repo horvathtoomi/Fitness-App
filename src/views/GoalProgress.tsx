@@ -1,11 +1,11 @@
 import { useStore } from '../data/store'
 import type { Goal } from '../model'
-import { volume, weekStart } from '../utils'
+import { sum, volume, weekStart } from '../utils'
 
 export default function GoalProgress({ goal }: { goal: Goal }) {
   const { data } = useStore()
   const thisWeek = data.workouts.filter((workout) => weekStart(workout.startedAt) === weekStart(new Date()))
-  const current = goal.type === 'workout-count' ? thisWeek.length : thisWeek.reduce((total, workout) => total + volume(workout), 0)
+  const current = goal.type === 'workout-count' ? thisWeek.length : sum(thisWeek.map(volume))
   const percentage = Math.min(100, Math.round((current / goal.targetValue) * 100))
   return (
     <div className="goal-item">

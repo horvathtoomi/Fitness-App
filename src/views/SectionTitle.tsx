@@ -1,10 +1,6 @@
 import type { ReactNode } from 'react'
 
-export default function SectionTitle({ eyebrow, title, action, }: {
-  eyebrow?: string
-  title: string
-  action?: ReactNode
-}) {
+export default function SectionTitle({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: ReactNode }) {
   return (
     <div className="section-title">
       <div>
